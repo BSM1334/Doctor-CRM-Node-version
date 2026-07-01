@@ -1,0 +1,110 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="/owner/customers-list" class="btn btn-secondary btn-sm">
+                <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                <%= __('Back') %>
+            </a>
+        </div>
+        <h2>
+            <%= __('Create Customer') %>
+        </h2>
+        <p style="color: var(--text-secondary);">
+            <%= __('Add a new customer and assign them to a sales representative.') %>
+        </p>
+        <form action="/owner/customers/admin-create" method="POST">
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('First Name') %>
+                </label>
+                <input name="first_name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Last Name') %>
+                </label>
+                <input name="last_name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Phone') %>
+                </label>
+                <input name="phone" class="form-control" required />
+            </div>
+            <div class="mb-3" id="salesRepField">
+                <label class="form-label">
+                    <%= __('Sales Representative') %>
+                </label>
+                <select name="sales_rep" id="salesRepSelect" class="form-select" required>
+                    <option value="">
+                        <%= __('Choose a sales rep') %>
+                    </option>
+                    <% salesReps.forEach((rep)=> { %>
+                        <option value="<%= rep.user_id %>">
+                            <%= rep.first_name || rep.username %> - <%= rep.role==='team_leader' ? __('Team Leader') :
+                                    __('Sales Representative') %> - <%= rep.phone || __('No phone') %>
+                        </option>
+                        <% }) %>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Customer Type') %>
+                </label>
+                <select name="customer_type" class="form-select" required>
+                    <option value="standard">
+                        <%= __('Standard') %>
+                    </option>
+                    <option value="special">
+                        <%= __('Special') %>
+                    </option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Current Stage') %>
+                </label>
+                <select name="current_stage" class="form-select" required>
+                    <option value="phone_call">
+                        <%= __('Phone Call') %>
+                    </option>
+                    <option value="personal_interview">
+                        <%= __('Personal Interview') %>
+                    </option>
+                    <option value="location_visit">
+                        <%= __('Location Visit') %>
+                    </option>
+                    <option value="contract_signed">
+                        <%= __('Contract Signed') %>
+                    </option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Request') %>
+                </label>
+                <textarea name="request" class="form-control" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <%= __('Create Customer') %>
+            </button>
+            <script>
+                const customerTypeSelect = document.querySelector('select[name="customer_type"]');
+                const salesRepField = document.getElementById('salesRepField');
+                const salesRepSelect = document.getElementById('salesRepSelect');
+
+                function toggleSalesRepVisibility() {
+                    const isSpecial = customerTypeSelect.value === 'special';
+                    salesRepField.style.display = isSpecial ? 'none' : '';
+                    salesRepSelect.disabled = isSpecial;
+                    if (isSpecial) {
+                        salesRepSelect.value = '';
+                    }
+                }
+
+                customerTypeSelect.addEventListener('change', toggleSalesRepVisibility);
+                toggleSalesRepVisibility();
+            </script>
+        </form>
+    </div>
+</div>

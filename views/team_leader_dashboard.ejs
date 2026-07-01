@@ -1,0 +1,239 @@
+<h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
+  <%= __('Welcome') %>, <span style="color: var(--gold-accent);">
+      <%= user.username %>
+    </span>! 👋
+</h4>
+<% if (teamNumber) { %>
+  <p style="color: var(--text-secondary); margin-bottom: 0.5rem;"><strong>
+      <%= __('Team Number') %>:
+    </strong> <span dir="ltr">
+      <%= teamNumber %>
+    </span></p>
+  <% } %>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+      <%= __('Team Leader Dashboard - Real Estate Management') %>
+    </p>
+    <hr style="border: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+    <div class="row mb-4">
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card gold">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= __('Team Sales Representatives') %>
+            </h5>
+            <h2 class="card-text">
+              <%= teamSize %>
+            </h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card green">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= __('Total Team Customers') %>
+            </h5>
+            <h2 class="card-text">
+              <%= totalTeamCustomers %>
+            </h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card cyan">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= __('Contracts Signed by Team') %>
+            </h5>
+            <h2 class="card-text">
+              <%= totalTeamContracts %>
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <a class="btn btn-primary" href="/owner/create-user">
+        <%= __('Add New Member') %>
+      </a>
+    </div>
+
+    <h5 class="mb-3">
+      <%= __('Your Sales Team') %>
+    </h5>
+    <div class="card custom-card">
+      <div class="card-body p-0">
+        <% if (salesReps && salesReps.length) { %>
+          <table class="table table-dark table-striped mb-0">
+            <thead>
+              <tr>
+                <th>
+                  <%= __('Name') %>
+                </th>
+                <th>
+                  <%= __('Phone') %>
+                </th>
+                <th>
+                  <%= __('Actions') %>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <% salesReps.forEach(rep=> { %>
+                <tr>
+                  <td>
+                    <%= rep.username %>
+                  </td>
+                  <td>
+                    <% var repWa=whatsappLink(rep.phone); %>
+                      <% if (repWa) { %>
+                        <a href="<%= repWa %>" target="_blank" class="phone-whatsapp-badge"><i
+                            class="fa fa-whatsapp"></i>
+                          <%= rep.phone %>
+                        </a>
+                        <% } else { %>
+                          <%= __('No phone') %>
+                            <% } %>
+                  </td>
+                  <td>
+                    <a class="btn-view-cyan" href="/owner/sales-rep/<%= rep.id %>?from_leader=true"><i
+                        class="fa fa-eye"></i>
+                      <%= __('View') %>
+                    </a>
+                    <% if (user && user.permissions && user.permissions.includes('edit')) { %>
+                      <a class="btn btn-sm btn-warning" href="/owner/edit-user/<%= rep.id %>">
+                        <%= __('Edit') %>
+                      </a>
+                      <% } %>
+                        <% if (user && user.permissions && user.permissions.includes('delete')) { %>
+                          <a class="btn btn-sm btn-danger" href="/owner/delete-user/<%= rep.id %>?next=team_leader"
+                            onclick="return confirm('<%= __('Are you sure you want to delete this user? This action cannot be undone.') %>');">
+                            <i class="fa fa-trash"></i>
+                            <%= __('Delete') %>
+                          </a>
+                          <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+            </tbody>
+          </table>
+          <% } else { %>
+            <div class="p-4 text-secondary">
+              <%= __('No sales representatives assigned to your team yet.') %>
+            </div>
+            <% } %>
+      </div>
+    </div>
+
+    <hr style="border: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+    <div class="mb-4">
+      <a class="btn btn-primary" href="/customers/create">
+        <%= __('Add New Customer') %>
+      </a>
+    </div>
+
+    <h5 class="mb-3">
+      <%= __('Your Added Customers') %>
+    </h5>
+    <div class="card custom-card">
+      <div class="card-body p-0">
+        <table class="table table-dark table-striped mb-0">
+          <thead>
+            <tr>
+              <th>
+                <%= __('Name') %>
+              </th>
+              <th>
+                <%= __('Phone') %>
+              </th>
+              <th>
+                <%= __('Request') %>
+              </th>
+              <th>
+                <%= __('Stage') %>
+              </th>
+              <th>
+                <%= __('Days in Stage') %>
+              </th>
+              <th>
+                <%= __('Status') %>
+              </th>
+              <th>
+                <%= __('Actions') %>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (ownCustomers && ownCustomers.length) { %>
+              <% ownCustomers.forEach(customer=> { %>
+                <tr>
+                  <td>
+                    <%= customer.first_name %>
+                      <%= customer.last_name %>
+                  </td>
+                  <td>
+                    <% var cuWa=whatsappLink(customer.phone); %>
+                      <% if (cuWa) { %>
+                        <a href="<%= cuWa %>" target="_blank" class="phone-whatsapp-badge"><i
+                            class="fa fa-whatsapp"></i>
+                          <%= customer.phone %>
+                        </a>
+                        <% } else { %>
+                          —
+                          <% } %>
+                  </td>
+                  <td>
+                    <%= customer.request %>
+                  </td>
+                  <td>
+                    <span class="stage-badge">
+                      <%= customer.current_stage==='phone_call' ? __('Phone Call') :
+                        customer.current_stage==='personal_interview' ? __('Personal Interview') :
+                        customer.current_stage==='location_visit' ? __('Location Visit') :
+                        customer.current_stage==='contract_signed' ? __('Contract Signed') : customer.current_stage %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="days-in-stage-text">
+                      <%= customer.days_in_stage || 0 %>
+                        <%= __('days') %>
+                    </span>
+                  </td>
+                  <td>
+                    <%= customer.is_danger ? __('Overdue') : __('On Track') %>
+                  </td>
+                  <td>
+                    <a class="btn-view-cyan" href="/customers/<%= customer.id %>"><i class="fa fa-eye"></i>
+                      <%= __('View') %>
+                    </a>
+                    <% if (user && user.permissions && user.permissions.includes('edit')) { %>
+                      <a class="btn btn-sm btn-warning" href="/customers/<%= customer.id %>/update">
+                        <%= __('Edit') %>
+                      </a>
+                      <% } %>
+                        <% if (user && user.permissions && user.permissions.includes('delete')) { %>
+                          <form action="/customers/<%= customer.id %>/delete" method="POST" class="d-inline"
+                            onsubmit="return confirm('<%= __('Are you sure you want to delete this customer? This action cannot be undone.') %>');">
+                            <button class="btn btn-sm btn-danger" type="submit">
+                              <i class="fa fa-trash"></i>
+                              <%= __('Delete') %>
+                            </button>
+                          </form>
+                          <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="7" class="text-center">
+                        <%= __('You have not added any customers yet.') %>
+                      </td>
+                    </tr>
+                    <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>

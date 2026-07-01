@@ -1,0 +1,103 @@
+<div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <a href="/owner" class="btn btn-secondary btn-sm">
+            <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+            <%= __('Back') %>
+        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="/owner/create-user?role=team_leader" class="btn btn-primary">
+                <i class="fa fa-plus"></i>
+                <%= __('Add Team Leader') %>
+            </a>
+        </div>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
+            <%= __('Team Leaders') %>
+        </h4>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            <%= __('Manage and review all team leader relationships and customers') %>
+        </p>
+    </div>
+</div>
+<hr style="border: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+<div class="card custom-card">
+    <div class="card-header">
+        <%= __('Team Leaders Overview') %>
+    </div>
+    <div class="card-body p-0 overflow-auto">
+        <table class="table table-dark table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>
+                        <%= __('Name') %>
+                    </th>
+                    <th>
+                        <%= __('Phone') %>
+                    </th>
+                    <th>
+                        <%= __('Team Number') %>
+                    </th>
+                    <th>
+                        <%= __('Sales') %>
+                    </th>
+                    <th>
+                        <%= __('Team Customers') %>
+                    </th>
+                    <th>
+                        <%= __('Actions') %>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <% teamLeaders.forEach((leader, index)=> { %>
+                    <tr>
+                        <td>
+                            <%= leader.first_name || leader.username %>
+                                <%= leader.last_name || '' %>
+                        </td>
+                        <td>
+                            <% var lWa = whatsappLink(leader.phone); %>
+                            <% if (lWa) { %>
+                                <a href="<%= lWa %>" target="_blank" class="phone-whatsapp-badge"><i class="fa fa-whatsapp"></i> <%= leader.phone %></a>
+                            <% } else { %>
+                                <%= __('No phone') %>
+                            <% } %>
+                        </td>
+                        <td>
+                            <%= leader.team_number || __('N/A') %>
+                        </td>
+                        <td>
+                            <%= leaderStats[index] ? leaderStats[index].salesCount : 0 %>
+                        </td>
+                        <td>
+                            <%= leaderStats[index] ? leaderStats[index].totalCustomers : 0 %>
+                        </td>
+                        <td>
+                            <a href="/owner/team-leader/<%= leader.user_id %>" class="btn-view-cyan">
+                                <i class="fa fa-eye"></i> <%= __('View') %>
+                            </a>
+                            <a href="/owner/edit-user/<%= leader.user_id %>" class="btn btn-sm btn-warning">
+                                <%= __('Edit') %>
+                            </a>
+                            <a href="/owner/manage-permissions/<%= leader.user_id %>" class="btn btn-sm btn-secondary">
+                                <%= __('Permissions') %>
+                            </a>
+                            <a href="/owner/reset-password/<%= leader.user_id %>" class="btn btn-sm btn-outline-info">
+                                <%= __('Reset Password') %>
+                            </a>
+                            <a href="/owner/delete-user/<%= leader.user_id %>?next=team_leader_detail"
+                                class="btn btn-sm btn-danger"
+                                onclick="return confirm('<%= __('Are you sure you want to delete this user? This action cannot be undone.') %>');">
+                                <%= __('Delete') %>
+                            </a>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>

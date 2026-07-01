@@ -1,0 +1,103 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <% if (roleParam==='team_leader' ) { %>
+                <a href="/owner/team-leaders" class="btn btn-secondary btn-sm">
+                    <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                    <%= __('Back') %>
+                </a>
+                <% } else if (roleParam==='sales' ) { %>
+                    <a href="/owner/sales-reps" class="btn btn-secondary btn-sm">
+                        <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                        <%= __('Back') %>
+                    </a>
+                    <% } else { %>
+                        <a href="/owner" class="btn btn-secondary btn-sm">
+                            <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                            <%= __('Back') %>
+                        </a>
+                        <% } %>
+        </div>
+        <h2>
+            <%= __('Create User') %>
+        </h2>
+        <p style="color: var(--text-secondary);">
+            <%= __('Add a new sales representative or team leader to your team.') %>
+        </p>
+        <form action="/owner/create-user" method="POST">
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Role') %>
+                </label>
+                <select name="role" class="form-select" required>
+                    <% if (!isTeamLeader) { %>
+                    <option value="" <%=!roleParam || roleParam==='' ? 'selected' : '' %>>
+                        <%= __('Choose a role') %>
+                    </option>
+                    <% } %>
+                    <option value="sales" <%=roleParam==='sales' ? 'selected' : '' %>>
+                        <%= __('Sales Representative') %>
+                    </option>
+                    <% if (!isTeamLeader) { %>
+                    <option value="team_leader" <%=roleParam==='team_leader' ? 'selected' : '' %>>
+                        <%= __('Team Leader') %>
+                    </option>
+                    <% } %>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Username') %>
+                </label>
+                <input name="username" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Phone') %>
+                </label>
+                <input name="phone" class="form-control" required />
+            </div>
+            <% if (roleParam==='sales' || roleParam==='team_leader' ) { %>
+                <div class="mb-3">
+                    <label class="form-label">
+                        <%= __('Team Number') %>
+                    </label>
+                    <input name="team_number" class="form-control" required />
+                </div>
+                <% } %>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Password') %>
+                        </label>
+                        <input id="createUserPassword" name="password" type="password" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Confirm Password') %>
+                        </label>
+                        <input id="createUserConfirmPassword" name="confirm_password" type="password"
+                            class="form-control" required />
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="showCreateUserPassword"
+                            onclick="togglePassword(['createUserPassword','createUserConfirmPassword'], this)">
+                        <label class="form-check-label text-white" for="showCreateUserPassword">
+                            <%= __('Show Password') %>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <%= __('Create User') %>
+                    </button>
+                    <script>
+                        function togglePassword(ids, checkbox) {
+                            ids.forEach(function (id) {
+                                var field = document.getElementById(id);
+                                if (field) {
+                                    field.type = checkbox.checked ? 'text' : 'password';
+                                }
+                            });
+                        }
+                    </script>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,164 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="/customers/<%= customer.id %>" class="btn btn-secondary btn-sm">
+                <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                <%= __('Back') %>
+            </a>
+        </div>
+        <div class="card custom-card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <%= __('Update Customer') %>
+                </h4>
+            </div>
+            <div class="card-body">
+                <form action="/customers/<%= customer.id %>/update" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('First Name') %>
+                        </label>
+                        <input name="first_name" class="form-control" value="<%= customer.first_name %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Last Name') %>
+                        </label>
+                        <input name="last_name" class="form-control" value="<%= customer.last_name %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Phone') %>
+                        </label>
+                        <input name="phone" class="form-control" value="<%= customer.phone %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Customer Type') %>
+                        </label>
+                        <select name="customer_type" class="form-select" required>
+                            <option value="standard" <%=customer.customer_type==='standard' ? 'selected' : '' %>><%=
+                                    __('Standard') %>
+                            </option>
+                            <option value="special" <%=customer.customer_type==='special' ? 'selected' : '' %>><%=
+                                    __('Special') %>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="salesRepSection">
+                        <label class="form-label">
+                            <%= __('Sales Rep') %>
+                        </label>
+                        <select name="sales_rep_id" id="salesRepSelect" class="form-select">
+                            <option value="">
+                                <%= __('Unassigned') %>
+                            </option>
+                            <% salesReps.forEach((rep)=> { %>
+                                <option value="<%= rep.user_id %>" <%=customer.sales_rep_id===rep.user_id ? 'selected'
+                                    : '' %>>
+                                    <%= rep.first_name || rep.username %> - <%= rep.role==='team_leader' ? __('Team
+                                            Leader') : __('Sales Representative') %>
+                                </option>
+                                <% }) %>
+                        </select>
+                    </div>
+                    <script>
+                        const customerTypeInput = document.querySelector('select[name="customer_type"]');
+                        const salesRepSection = document.getElementById('salesRepSection');
+                        const salesRepSelect = document.getElementById('salesRepSelect');
+
+                        function updateSalesRepVisibility() {
+                            const isSpecial = customerTypeInput.value === 'special';
+                            salesRepSection.style.display = isSpecial ? 'none' : '';
+                            salesRepSelect.disabled = isSpecial;
+                            if (isSpecial) {
+                                salesRepSelect.value = '';
+                            }
+                        }
+
+                        customerTypeInput.addEventListener('change', updateSalesRepVisibility);
+                        updateSalesRepVisibility();
+                    </script>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Current Stage') %>
+                        </label>
+                        <select name="current_stage" class="form-select" required>
+                            <option value="phone_call" <%=customer.current_stage==='phone_call' ? 'selected' : '' %>><%=
+                                    __('Phone Call') %>
+                            </option>
+                            <option value="personal_interview" <%=customer.current_stage==='personal_interview'
+                                ? 'selected' : '' %>><%= __('Personal Interview') %>
+                            </option>
+                            <option value="location_visit" <%=customer.current_stage==='location_visit' ? 'selected'
+                                : '' %>><%= __('Location Visit') %>
+                            </option>
+                            <option value="contract_signed" <%=customer.current_stage==='contract_signed' ? 'selected'
+                                : '' %>>
+                                <%= __('Contract Signed') %>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Days in Stage') %>
+                        </label>
+                        <input type="number" name="days_in_stage" id="daysInStageInput" class="form-control" min="0"
+                            value="<%= customer.days_in_stage %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Status Preview') %>
+                        </label>
+                        <div id="statusPreview" class="form-control-plaintext fw-bold" style="font-size: 1.1rem;"></div>
+                    </div>
+                    <script>
+                        (function () {
+                            const daysInStageInput = document.getElementById('daysInStageInput');
+                            const statusPreview = document.getElementById('statusPreview');
+                            const currentStageSelect = document.querySelector('select[name="current_stage"]');
+                            const originalStage = '<%= customer.current_stage %>';
+
+                            const labelOnTrack = '<%= __('On Track') %>';
+                            const labelOverdue = '<%= __('Overdue') %>';
+
+                            function updateStatusPreview() {
+                                const days = parseInt(daysInStageInput.value, 10) || 0;
+                                if (days > 14) {
+                                    statusPreview.innerHTML = '🔴 ' + labelOverdue;
+                                    statusPreview.style.color = '#dc3545';
+                                } else {
+                                    statusPreview.innerHTML = '🟢 ' + labelOnTrack;
+                                    statusPreview.style.color = '#198754';
+                                }
+                            }
+
+                            currentStageSelect.addEventListener('change', function () {
+                                if (currentStageSelect.value === originalStage) {
+                                    daysInStageInput.value = '<%= customer.days_in_stage %>';
+                                } else {
+                                    daysInStageInput.value = 0;
+                                }
+                                updateStatusPreview();
+                            });
+
+                            daysInStageInput.addEventListener('input', updateStatusPreview);
+                            daysInStageInput.addEventListener('change', updateStatusPreview);
+
+                            updateStatusPreview();
+                        })();
+                    </script>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Request') %>
+                        </label>
+                        <textarea name="request" class="form-control" rows="4"><%= customer.request %></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <%= __('Save Changes') %>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

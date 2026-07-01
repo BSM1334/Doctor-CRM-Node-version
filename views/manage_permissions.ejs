@@ -1,0 +1,48 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <% if (targetRole && targetRole.role==='team_leader' ) { %>
+                <a href="/owner/team-leaders" class="btn btn-secondary btn-sm">
+                    <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                    <%= __('Back') %>
+                </a>
+                <% } else { %>
+                    <a href="/owner/sales-reps" class="btn btn-secondary btn-sm">
+                        <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                        <%= __('Back') %>
+                    </a>
+                    <% } %>
+        </div>
+        <h2>
+            <%= __('Manage Permissions') %>
+        </h2>
+        <p style="color: var(--text-secondary);">
+            <%= __('Set role permissions for this user.') %>
+        </p>
+        <div class="card custom-card mb-4">
+            <div class="card-body">
+                <p><strong>
+                        <%= __('User') %>:
+                    </strong>
+                    <%= targetUser.username %>
+                </p>
+            </div>
+        </div>
+        <form action="/owner/manage-permissions/<%= targetUser.id %>" method="POST">
+            <div class="mb-3">
+                <% allPermissions.forEach((permission)=> { %>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="permissions" id="perm-<%= permission %>"
+                            value="<%= permission %>" <%=currentPermissions.includes(permission) ? 'checked' : '' %> />
+                        <label class="form-check-label" for="perm-<%= permission %>">
+                            <%= __(permission) %>
+                        </label>
+                    </div>
+                    <% }) %>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <%= __('Save Permissions') %>
+            </button>
+        </form>
+    </div>
+</div>

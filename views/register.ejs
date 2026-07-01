@@ -1,0 +1,79 @@
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card">
+            <div class="card-header text-center">
+                <h3 class="mb-0">
+                    <%= __('Register') %>
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <form action="/auth/register" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Username') %>
+                        </label>
+                        <input name="username" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Phone') %>
+                        </label>
+                        <input name="phone" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Role') %>
+                        </label>
+                        <select name="role" class="form-select" required>
+                            <option value="sales">
+                                <%= __('Sales Representative') %>
+                            </option>
+                            <option value="team_leader">
+                                <%= __('Team Leader') %>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Team Number (optional)') %>
+                        </label>
+                        <input name="team_number" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Password') %>
+                        </label>
+                        <input id="registerPassword" name="password" type="password" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Confirm Password') %>
+                        </label>
+                        <input id="registerConfirmPassword" name="confirm_password" type="password" class="form-control"
+                            required />
+                    </div>
+                    <div class="form-check mb-3 <%= isRTL ? 'form-check-reverse justify-content-end' : '' %>">
+                        <input class="form-check-input" type="checkbox" id="showRegisterPassword"
+                            onclick="togglePassword(['registerPassword','registerConfirmPassword'], this)">
+                        <label class="form-check-label text-white" for="showRegisterPassword">
+                            <%= __('Show Password') %>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <%= __('Register') %>
+                    </button>
+                </form>
+                <script>
+                    function togglePassword(ids, checkbox) {
+                        ids.forEach(function (id) {
+                            var field = document.getElementById(id);
+                            if (field) {
+                                field.type = checkbox.checked ? 'text' : 'password';
+                            }
+                        });
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+</div>

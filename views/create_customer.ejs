@@ -1,0 +1,121 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="<%= backDestination %>" class="btn btn-secondary btn-sm">
+                <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                <%= __('Back') %>
+            </a>
+        </div>
+        <h2>
+            <%= __('Create Customer') %>
+        </h2>
+        <form action="/customers/create" method="POST">
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('First Name') %>
+                </label>
+                <input name="first_name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Last Name') %>
+                </label>
+                <input name="last_name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    <%= __('Phone') %>
+                </label>
+                <input name="phone" class="form-control" required />
+            </div>
+
+            <% if (isTeamLeader) { %>
+                <div class="mb-3">
+                    <label class="form-label">
+                        <%= __('Sales Representative') %>
+                    </label>
+                    <select name="sales_rep_id" class="form-select" required>
+                        <option value="">
+                            <%= __('Choose a sales rep') %>
+                        </option>
+                        <% salesReps.forEach((rep)=> { %>
+                            <option value="<%= rep.user_id %>">
+                                <%= rep.first_name || rep.username %> - <%= rep.role==='team_leader' ? __('Team Leader')
+                                        : __('Sales Representative') %> - <%= rep.phone || __('No phone') %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+                <% } %>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Current Stage') %>
+                        </label>
+                        <select name="current_stage" class="form-select" required>
+                            <option value="phone_call">
+                                <%= __('Phone Call') %>
+                            </option>
+                            <option value="personal_interview">
+                                <%= __('Personal Interview') %>
+                            </option>
+                            <option value="location_visit">
+                                <%= __('Location Visit') %>
+                            </option>
+                            <option value="contract_signed">
+                                <%= __('Contract Signed') %>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Days in Stage') %>
+                        </label>
+                        <input type="number" name="days_in_stage" id="daysInStageInput" class="form-control" min="0"
+                            value="0" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Status Preview') %>
+                        </label>
+                        <div id="statusPreview" class="form-control-plaintext fw-bold"
+                            style="font-size: 1.1rem; color: #198754;">
+                            🟢 <%= __('On Track') %>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Request') %>
+                        </label>
+                        <textarea name="request" class="form-control" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <%= __('Create Customer') %>
+                    </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const daysInStageInput = document.getElementById('daysInStageInput');
+        const statusPreview = document.getElementById('statusPreview');
+
+        const labelOnTrack = '<%= __('On Track') %>';
+        const labelOverdue = '<%= __('Overdue') %>';
+
+        function updateStatusPreview() {
+            const days = parseInt(daysInStageInput.value, 10) || 0;
+            if (days > 14) {
+                statusPreview.innerHTML = '🔴 ' + labelOverdue;
+                statusPreview.style.color = '#dc3545';
+            } else {
+                statusPreview.innerHTML = '🟢 ' + labelOnTrack;
+                statusPreview.style.color = '#198754';
+            }
+        }
+
+        daysInStageInput.addEventListener('input', updateStatusPreview);
+        daysInStageInput.addEventListener('change', updateStatusPreview);
+    })();
+</script>

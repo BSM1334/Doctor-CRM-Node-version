@@ -1,0 +1,124 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="<%= backDestination %>" class="btn btn-secondary btn-sm">
+                <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                <%= __('Back') %>
+            </a>
+        </div>
+        <div class="card custom-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h4 class="mb-0" style="color: var(--gold-accent); font-weight: 600;">
+                    <%= customer.first_name %>
+                        <%= customer.last_name %>
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row gy-3">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <strong class="me-2">
+                            <%= __('Phone:') %>
+                        </strong>
+                        <% var vcWa=whatsappLink(customer.phone); %>
+                            <% if (vcWa) { %>
+                                <a href="<%= vcWa %>" target="_blank" class="phone-whatsapp-badge">
+                                    <i class="fa fa-whatsapp"></i>
+                                    <%= customer.phone %>
+                                </a>
+                                <% } else { %>
+                                    &mdash;
+                                    <% } %>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>
+                            <%= __('Current Stage:') %>
+                        </strong>
+                        <span class="ms-2">
+                            <span class="stage-badge">
+                                <%= customer.current_stage==='phone_call' ? __('Phone Call') :
+                                    customer.current_stage==='personal_interview' ? __('Personal Interview') :
+                                    customer.current_stage==='location_visit' ? __('Location Visit') :
+                                    customer.current_stage==='contract_signed' ? __('Contract Signed') :
+                                    customer.current_stage %>
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <div class="row gy-3 mt-1">
+                    <div class="col-md-6">
+                        <strong>
+                            <%= __('Days in Stage') %>:
+                        </strong>
+                        <span class="ms-2 days-in-stage-text">
+                            <%= customer.days_in_stage || 0 %>
+                                <%= __('days') %>
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>
+                            <%= __('Status') %>:
+                        </strong>
+                        <span class="ms-2">
+                            <% if (customer.is_danger) { %>
+                                <span class="badge"
+                                    style="background-color:#dc3545; color:#fff; border-radius:50px; padding:4px 12px;">🔴
+                                    <%= __('Overdue') %>
+                                </span>
+                                <% } else { %>
+                                    <span class="badge"
+                                        style="background-color:#25d366; color:#fff; border-radius:50px; padding:4px 12px;">🟢
+                                        <%= __('On Track') %>
+                                    </span>
+                                    <% } %>
+                        </span>
+                    </div>
+                </div>
+                <div class="row gy-3 mt-1">
+                    <div class="col-md-6">
+                        <strong>
+                            <%= __('Customer Type:') %>
+                        </strong>
+                        <span class="ms-2">
+                            <%= customer.customer_type==='special' ? __('Special') : __('Standard') %>
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>
+                            <%= __('Sales Rep') %>:
+                        </strong>
+                        <span class="ms-2">
+                            <%= customer.sales_rep_first_name || customer.sales_rep_username || __('Unassigned') %>
+                        </span>
+                    </div>
+                </div>
+                <div class="row gy-3 mt-1">
+                    <div class="col-md-12">
+                        <strong>
+                            <%= __('Request:') %>
+                        </strong>
+                        <span class="ms-2">
+                            <%= customer.request %>
+                        </span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-secondary d-flex gap-2 flex-wrap">
+                    <% if (canEditCustomerDetails) { %>
+                        <a class="btn btn-warning btn-sm" href="/customers/<%= customer.id %>/update">
+                            <i class="fa fa-edit"></i>
+                            <%= __('Edit') %>
+                        </a>
+                        <% } %>
+                            <% if (canDeleteCustomerDetails) { %>
+                                <form action="/customers/<%= customer.id %>/delete" method="POST" class="d-inline"
+                                    onsubmit="return confirm('<%= __('Are you sure you want to delete this customer? This action cannot be undone.') %>');">
+                                    <button class="btn btn-danger btn-sm" type="submit">
+                                        <i class="fa fa-trash"></i>
+                                        <%= __('Delete') %>
+                                    </button>
+                                </form>
+                                <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

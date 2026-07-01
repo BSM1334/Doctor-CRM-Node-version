@@ -1,0 +1,238 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-5 text-center">
+        <h1 class="mb-3">
+          <%= __('Welcome to Doctor Real Estate CRM') %>
+        </h1>
+        <p class="text-secondary mb-4">
+          <%= __('Login or register to access the sales, team-leader, and owner dashboards') %>
+        </p>
+        <style>
+          #uninstall-pwa-btn:hover {
+            color: #000 !important;
+          }
+
+          #uninstall-pwa-btn:hover i {
+            color: #000 !important;
+          }
+
+          #install-pwa-btn:hover {
+            color: #000 !important;
+          }
+
+          #install-pwa-btn:hover i {
+            color: #000 !important;
+          }
+        </style>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a class="btn btn-primary" href="/auth/login"><i class="fa fa-sign-in"></i>
+            <%= __('Login') %>
+          </a>
+          <a class="btn btn-secondary" href="/auth/register"><i class="fa fa-user-plus"></i>
+            <%= __('Register') %>
+          </a>
+          <button id="install-pwa-btn" class="btn btn-outline-warning btn-lg"
+            style="min-width: 200px; display: none; border-color: var(--gold-accent); color: var(--gold-accent);">
+            <i class="fa fa-plus-square" aria-hidden="true"></i> &nbsp; <%= __('Add shortcut') %>
+          </button>
+          <button id="uninstall-pwa-btn" class="btn btn-outline-danger btn-lg"
+            style="min-width: 200px; display: none; border-color: #dc3545; color: #dc3545;">
+            <i class="fa fa-trash" aria-hidden="true"></i> &nbsp; <%= __('Delete shortcut') %>
+          </button>
+        </div>
+
+        <div class="modal fade" id="uninstallModal" tabindex="-1" aria-labelledby="uninstallModalLabel"
+          aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content"
+              style="background-color: var(--secondary-bg); border: 2px solid #dc3545; color: var(--text-primary);">
+              <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                <h5 class="modal-title" id="uninstallModalLabel" style="color: #dc3545;">
+                  <i class="fa fa-trash" aria-hidden="true"></i>
+                  <%= __('Remove Shortcut') %>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                  aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p id="uninstallInstructions" style="color: var(--text-secondary);">
+                  <%= __('shortcut_removal_instructions') %>
+                </p>
+                <ul id="uninstallSteps" style="padding-left: 1.25rem; color: var(--text-secondary);">
+                  <li>
+                    <%= __('shortcut_removal_android') %>
+                  </li>
+                  <li>
+                    <%= __('shortcut_removal_ios') %>
+                  </li>
+                  <li>
+                    <%= __('shortcut_removal_desktop') %>
+                  </li>
+                </ul>
+              </div>
+              <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <%= __('Close') %>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="iosInstallModal" tabindex="-1" aria-labelledby="iosInstallModalLabel"
+          aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content"
+              style="background-color: var(--secondary-bg); border: 2px solid var(--gold-accent); color: var(--text-primary);">
+              <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                <h5 class="modal-title" id="iosInstallModalLabel" style="color: var(--gold-accent);">
+                  <i class="fa fa-apple" aria-hidden="true"></i>
+                  <%= __('Add Shortcut to Home Screen') %>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                  aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p>
+                  <%= __('Follow these simple steps to add Doctor Real Estate CRM to your home screen:') %>
+                </p>
+                <ol style="padding-left: 1.25rem;">
+                  <li class="mb-2">
+                    <%= __('Tap the \'Share\' button in Safari (icon looks like a square with an arrow pointing up).')
+                      %>
+                  </li>
+                  <li class="mb-2">
+                    <%= __('Scroll down and tap \'Add to Home Screen\' (+ icon).') %>
+                  </li>
+                  <li class="mb-2">
+                    <%= __('Tap \'Add\' in the top right corner.') %>
+                  </li>
+                </ol>
+              </div>
+              <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <%= __('Close') %>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          document.addEventListener('DOMContentLoaded', () => {
+            let deferredPrompt;
+            const installBtn = document.getElementById('install-pwa-btn');
+            const iosModalEl = document.getElementById('iosInstallModal');
+            const iosModal = iosModalEl ? new bootstrap.Modal(iosModalEl) : null;
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+            function isStandaloneMode() {
+              return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            }
+
+            function showInstallBtn() {
+              if (!installBtn) return;
+              installBtn.style.display = 'inline-flex';
+              installBtn.style.alignItems = 'center';
+              installBtn.style.justifyContent = 'center';
+            }
+
+            function hideInstallBtn() {
+              if (!installBtn) return;
+              installBtn.style.display = 'none';
+            }
+
+            const uninstallBtn = document.getElementById('uninstall-pwa-btn');
+            const uninstallModalEl = document.getElementById('uninstallModal');
+            const uninstallModal = uninstallModalEl ? new bootstrap.Modal(uninstallModalEl) : null;
+
+            function showUninstallBtn() {
+              if (!uninstallBtn) return;
+              uninstallBtn.style.display = 'inline-flex';
+              uninstallBtn.style.alignItems = 'center';
+              uninstallBtn.style.justifyContent = 'center';
+            }
+
+            function hideUninstallBtn() {
+              if (!uninstallBtn) return;
+              uninstallBtn.style.display = 'none';
+            }
+
+            function updateInstallButtonVisibility() {
+              if (!installBtn) return;
+              if (isStandaloneMode()) {
+                hideInstallBtn();
+                showUninstallBtn();
+                return;
+              }
+
+              hideUninstallBtn();
+              showInstallBtn();
+            }
+
+            updateInstallButtonVisibility();
+
+            if (isIOS) {
+              if (installBtn && iosModal) {
+                installBtn.addEventListener('click', () => iosModal.show());
+              }
+              if (uninstallBtn && uninstallModal) {
+                uninstallBtn.addEventListener('click', () => {
+                  uninstallModal.show();
+                });
+              }
+            } else {
+              window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                updateInstallButtonVisibility();
+              });
+
+              if (installBtn) {
+                installBtn.addEventListener('click', async () => {
+                  if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response to install: ${outcome}`);
+                    deferredPrompt = null;
+                    updateInstallButtonVisibility();
+                    return;
+                  }
+
+                  const instr = document.getElementById('uninstallInstructions');
+                  const steps = document.getElementById('uninstallSteps');
+                  instr.textContent = '<%= __('Use your browser menu to install this app or add it to your Home Screen: ') %>';
+                  steps.innerHTML = `
+                    <li><%= __('Open the browser menu in the top-right corner.') %></li>
+                    <li><%= __('Choose "Install app" or "Create shortcut" (or similar).') %></li>
+                    <li><%= __('Follow the on-screen steps to add the app to your device.') %></li>
+                  `;
+                  uninstallModal.show();
+                });
+              }
+
+              if (uninstallBtn && uninstallModal) {
+                uninstallBtn.addEventListener('click', () => {
+                  uninstallModal.show();
+                });
+              }
+
+              window.addEventListener('appinstalled', () => {
+                console.log('App installed.');
+                deferredPrompt = null;
+                updateInstallButtonVisibility();
+              });
+            }
+
+            window.addEventListener('visibilitychange', updateInstallButtonVisibility);
+            window.addEventListener('pageshow', updateInstallButtonVisibility);
+            window.addEventListener('resize', updateInstallButtonVisibility);
+            window.addEventListener('orientationchange', updateInstallButtonVisibility);
+          });
+        </script>
+      </div>
+    </div>
+  </div>
+</div>

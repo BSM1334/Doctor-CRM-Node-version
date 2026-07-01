@@ -1,0 +1,84 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <% if (role === 'team_leader') { %>
+                <a href="/owner/team-leaders" class="btn btn-secondary btn-sm">
+                    <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                    <%= __('Back') %>
+                </a>
+            <% } else if (role === 'sales') { %>
+                <a href="/owner/sales-reps" class="btn btn-secondary btn-sm">
+                    <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                    <%= __('Back') %>
+                </a>
+            <% } else { %>
+                <a href="/owner" class="btn btn-secondary btn-sm">
+                    <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                    <%= __('Back') %>
+                </a>
+            <% } %>
+        </div>
+        <div class="card custom-card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <%= __('Edit User') %>
+                </h4>
+                <p class="mb-0" style="color: var(--text-secondary);">
+                    <%= __('Update user details and team assignment.') %>
+                </p>
+            </div>
+            <div class="card-body">
+                <form action="/owner/edit-user/<%= userToEdit.id %>" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Username') %>
+                        </label>
+                        <input name="username" class="form-control" required value="<%= userToEdit.username %>" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <%= __('Phone') %>
+                        </label>
+                        <input name="phone" class="form-control" required value="<%= userRole.phone %>" />
+                    </div>
+                    <% if (role==='team_leader' ) { %>
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <%= __('Team Number') %>
+                            </label>
+                            <input name="team_number" class="form-control" value="<%= userRole.team_number || '' %>" />
+                        </div>
+                        <% } else if (role==='sales' ) { %>
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <%= __('Team Leader') %>
+                                </label>
+                                <select name="team_leader" class="form-select">
+                                    <option value="">
+                                        <%= __('Unassigned') %>
+                                    </option>
+                                    <% teamLeaders.forEach((leader)=> { %>
+                                        <option value="<%= leader.user_id %>" <%=leader.user_id===selectedLeaderId
+                                            ? 'selected' : '' %>><%= leader.first_name || leader.username %>
+                                        </option>
+                                        <% }) %>
+                                </select>
+                            </div>
+                            <% } %>
+                                <div class="d-flex gap-2 flex-wrap mt-3">
+                                    <button type="submit" class="btn btn-primary">
+                                        <%= __('Save Changes') %>
+                                    </button>
+                                    <% if (role==='sales' ) { %>
+                                        <a href="/owner/promote-user/<%= userToEdit.id %>"
+                                            class="btn btn-outline-warning"
+                                            onclick="return confirm('<%= __('Are you sure you want to promote this sales representative to team leader?') %>');">
+                                            <%= __('Promote to Team Leader') %>
+                                        </a>
+                                        <% } %>
+                                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

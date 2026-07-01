@@ -1,0 +1,34 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2>
+            <%= __('Delete User') %>
+        </h2>
+        <p style="color: var(--text-secondary);">
+            <%= __('Are you sure you want to delete this user? This action cannot be undone.') %>
+        </p>
+        <div class="card custom-card mb-4">
+            <div class="card-body">
+                <p><strong>
+                        <%= __('Username') %>:
+                    </strong>
+                    <%= userToDelete.username %>
+                </p>
+                <p><strong>
+                        <%= __('User ID') %>:
+                    </strong>
+                    <%= userToDelete.id %>
+                </p>
+            </div>
+        </div>
+        <form action="/owner/delete-user/<%= userToDelete.id %>?next=<%= nextPage %>" method="POST">
+            <button type="submit" class="btn btn-danger"
+                onclick="return confirm('<%= __('Are you sure you want to delete this user? This action cannot be undone.') %>');">
+                <%= __('Delete User') %>
+            </button>
+            <a href="<%= nextPage === 'team_leader' ? '/team-leader-dashboard' : nextPage === 'sales' ? '/sales-dashboard' : nextPage === 'team_leader_detail' ? '/owner/team-leaders' : nextPage === 'sales_rep_detail' ? '/owner/sales-reps' : '/owner' %>"
+                class="btn btn-secondary ms-2">
+                <%= __('Cancel') %>
+            </a>
+        </form>
+    </div>
+</div>

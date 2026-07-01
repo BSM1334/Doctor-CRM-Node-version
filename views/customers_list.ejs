@@ -1,0 +1,88 @@
+<div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <% if (typeof showBackButton !== 'undefined' && showBackButton) { %>
+            <a href="/sales-dashboard" class="btn btn-secondary btn-sm">
+                <i class="fa <%= isRTL ? 'fa-chevron-right' : 'fa-chevron-left' %>"></i>
+                <%= __('Back') %>
+            </a>
+        <% } %>
+    </div>
+</div>
+
+<h2>
+    <%= typeof title !== 'undefined' ? title : __('Customers') %>
+</h2>
+<table class="table table-dark table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>
+                <%= __('Name') %>
+            </th>
+            <th>
+                <%= __('Phone') %>
+            </th>
+            <th>
+                <%= __('Stage') %>
+            </th>
+            <th>
+                <%= __('Days in Stage') %>
+            </th>
+            <th>
+                <%= __('Status') %>
+            </th>
+            <th>
+                <%= __('Actions') %>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <% customers.forEach((customer, index)=> { %>
+            <tr>
+                <td>
+                    <%= index + 1 %>
+                </td>
+                <td>
+                    <%= customer.first_name %>
+                        <%= customer.last_name %>
+                </td>
+                <td>
+                    <% var cWa = whatsappLink(customer.phone); %>
+                    <% if (cWa) { %>
+                        <a href="<%= cWa %>" target="_blank" class="phone-whatsapp-badge"><i class="fa fa-whatsapp"></i> <%= customer.phone %></a>
+                    <% } else { %>
+                        —
+                    <% } %>
+                </td>
+                <td>
+                    <span class="stage-badge">
+                        <%= customer.current_stage==='phone_call' ? __('Phone Call') :
+                            customer.current_stage==='personal_interview' ? __('Personal Interview') :
+                            customer.current_stage==='location_visit' ? __('Location Visit') :
+                            customer.current_stage==='contract_signed' ? __('Contract Signed') : customer.current_stage %>
+                    </span>
+                </td>
+                <td>
+                    <span class="days-in-stage-text">
+                        <%= customer.days_in_stage || 0 %> <%= __('days') %>
+                    </span>
+                </td>
+                <td>
+                    <% if (customer.is_danger) { %>
+                        <span class="badge" style="background-color:#dc3545; color:#fff; border-radius:50px; padding:4px 12px;">🔴 <%= __('Overdue') %></span>
+                    <% } else { %>
+                        <span class="badge" style="background-color:#25d366; color:#fff; border-radius:50px; padding:4px 12px;">🟢 <%= __('On Track') %></span>
+                    <% } %>
+                </td>
+                <td>
+                    <a class="btn-view-cyan" href="/customers/<%= customer.id %>">
+                        <i class="fa fa-eye"></i> <%= __('View') %>
+                    </a>
+                    <a class="btn btn-sm btn-secondary" href="/customers/<%= customer.id %>/update">
+                        <%= __('Edit') %>
+                    </a>
+                </td>
+            </tr>
+            <% }) %>
+    </tbody>
+</table>

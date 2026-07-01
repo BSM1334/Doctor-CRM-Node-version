@@ -1,0 +1,218 @@
+<h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
+  <%= __('Welcome') %>, <span style="color: var(--gold-accent);">
+      <%= user.username %>
+    </span>! 👋
+</h4>
+<p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+  <%= __('Sales Representative Dashboard') %>
+</p>
+<hr style="border: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+<div class="row mb-4">
+  <div class="col-md-3 mb-3">
+    <a href="/customers" class="text-decoration-none">
+      <div class="card stat-card gold hover-card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <%= __('Total Customers') %>
+          </h5>
+          <h2 class="card-text">
+            <%= (typeof totalCustomers !=='undefined' ) ? totalCustomers : 0 %>
+          </h2>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3 mb-3">
+    <a href="/customers?stage=contract_signed" class="text-decoration-none">
+      <div class="card stat-card green hover-card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <%= __('Contracts Signed') %>
+          </h5>
+          <h2 class="card-text">
+            <%= (typeof contractsSigned !=='undefined' ) ? contractsSigned : 0 %>
+          </h2>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3 mb-3">
+    <a href="/customers?filter=in_progress" class="text-decoration-none">
+      <div class="card stat-card cyan hover-card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <%= __('In Progress') %>
+          </h5>
+          <h2 class="card-text">
+            <%= (typeof inProgress !=='undefined' ) ? inProgress : 0 %>
+          </h2>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3 mb-3">
+    <a href="/customers?filter=danger_zone" class="text-decoration-none">
+      <div class="card stat-card red hover-card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <%= __('Danger Zone') %>
+          </h5>
+          <h2 class="card-text">
+            <%= (typeof dangerZone !=='undefined' ) ? dangerZone : 0 %>
+          </h2>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="alert alert-info">
+      <%= __('This Month Acquisitions', (typeof monthlyAcquisitions !=='undefined' ) ? monthlyAcquisitions : 0) %>
+    </div>
+  </div>
+  <% if (typeof teamLeader !=='undefined' && teamLeader) { %>
+    <div class="col-md-6">
+      <div class="alert alert-warning">
+        <%= __('Team Leader:') %>
+          <%= teamLeader.username %>
+      </div>
+    </div>
+    <% } %>
+</div>
+
+<div class="mb-4">
+  <a class="btn btn-primary" href="/customers/create">
+    <%= __('Add New Customer') %>
+  </a>
+</div>
+
+<% if (typeof dangerCustomers !=='undefined' && dangerCustomers && dangerCustomers.length) { %>
+  <div class="alert alert-danger">
+    <h5>⚠️ <%= __('Danger Zone Alert!') %>
+    </h5>
+    <ul>
+      <% dangerCustomers.forEach(customer=> { %>
+        <li><strong>
+            <%= customer.first_name %>
+              <%= customer.last_name %>
+          </strong> (<% var dangerWa=whatsappLink(customer.phone); %>
+            <% if (dangerWa) { %><a href="<%= dangerWa %>" target="_blank" class="text-success text-decoration-none"><i
+                  class="fa fa-whatsapp"></i>
+                <%= customer.phone %>
+              </a>
+              <% } else { %>
+                <%= customer.phone %>
+                  <% } %>) - Stage: <%= customer.current_stage==='phone_call' ? __('Phone Call') :
+                      customer.current_stage==='personal_interview' ? __('Personal Interview') :
+                      customer.current_stage==='location_visit' ? __('Location Visit') :
+                      customer.current_stage==='contract_signed' ? __('Contract Signed') : customer.current_stage %>
+        </li>
+        <% }) %>
+    </ul>
+  </div>
+  <% } %>
+
+    <h5 class="mb-3">
+      <%= __('Your Customers') %>
+    </h5>
+    <div class="card custom-card">
+      <div class="card-body p-0">
+        <table class="table table-dark table-striped mb-0">
+          <thead>
+            <tr>
+              <th>
+                <%= __('Name') %>
+              </th>
+              <th>
+                <%= __('Phone') %>
+              </th>
+              <th>
+                <%= __('Request') %>
+              </th>
+              <th>
+                <%= __('Stage') %>
+              </th>
+              <th>
+                <%= __('Days in Stage') %>
+              </th>
+              <th>
+                <%= __('Status') %>
+              </th>
+              <th>
+                <%= __('Actions') %>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (typeof customers !=='undefined' && customers && customers.length) { %>
+              <% customers.forEach(function(customer) { %>
+                <tr>
+                  <td>
+                    <%= customer.first_name %>
+                      <%= customer.last_name %>
+                  </td>
+                  <td>
+                    <% var sWa=whatsappLink(customer.phone); %>
+                      <% if (sWa) { %>
+                        <a href="<%= sWa %>" target="_blank" class="phone-whatsapp-badge"><i class="fa fa-whatsapp"></i>
+                          <%= customer.phone %>
+                        </a>
+                        <% } else { %>
+                          —
+                          <% } %>
+                  </td>
+                  <td>
+                    <%= customer.request %>
+                  </td>
+                  <td>
+                    <span class="stage-badge">
+                      <%= customer.current_stage==='phone_call' ? __('Phone Call') :
+                        customer.current_stage==='personal_interview' ? __('Personal Interview') :
+                        customer.current_stage==='location_visit' ? __('Location Visit') :
+                        customer.current_stage==='contract_signed' ? __('Contract Signed') : customer.current_stage %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="days-in-stage-text">
+                      <%= customer.days_in_stage || 0 %>
+                        <%= __('days') %>
+                    </span>
+                  </td>
+                  <td>
+                    <%= customer.is_danger ? __('Overdue') : __('On Track') %>
+                  </td>
+                  <td>
+                    <a class="btn-view-cyan" href="/customers/<%= customer.id %>"><i class="fa fa-eye"></i>
+                      <%= __('View') %>
+                    </a>
+                    <% if (user && user.permissions && user.permissions.includes('edit')) { %>
+                      <a class="btn btn-sm btn-warning" href="/customers/<%= customer.id %>/update">
+                        <%= __('Edit') %>
+                      </a>
+                      <% } %>
+                        <% if (user && user.permissions && user.permissions.includes('delete')) { %>
+                          <form action="/customers/<%= customer.id %>/delete" method="POST" class="d-inline"
+                            onsubmit="return confirm('<%= __('Are you sure you want to delete this customer? This action cannot be undone.') %>');">
+                            <button class="btn btn-sm btn-danger" type="submit">
+                              <i class="fa fa-trash"></i>
+                              <%= __('Delete') %>
+                            </button>
+                          </form>
+                          <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="7" class="text-center">
+                        <%= __('No customers yet.') %>
+                      </td>
+                    </tr>
+                    <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
