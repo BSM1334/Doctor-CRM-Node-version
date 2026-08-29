@@ -307,6 +307,13 @@ The SQL dump was exported from a Django-backed database and retains Django table
 
 No license file is currently included in this repository. Add a `LICENSE` file before distributing the project publicly.
 
+## Author
+
+Basel Yasser
+
+- Portfolio: [MyPortfolio.com](https://basel-portfolio.lovable.app/)
+- Email: [baselderbala1@gmail.com](mailto:baselderbala1@gmail.com)
+
 ---
 
 <div align="center">
